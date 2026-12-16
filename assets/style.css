@@ -59,6 +59,16 @@ code, kbd, pre, .code-title { font-family: ui-monospace, SFMono-Regular, Menlo, 
 [dir="rtl"] .results { right: auto; left: 0; }
 [dir="rtl"] .skip { left: auto; right: 1rem; }
 
+@media (max-width: 47.99rem) {
+  .primary { flex-wrap: wrap; }
+  .tools { position: relative; width: min(100%, 30rem); }
+  .search { position: static; flex: 1; min-width: 0; }
+  .search input, [dir="rtl"] .search input { width: 100%; padding: 0 0.6rem; }
+  .search kbd { display: none; }
+  .lang-select { max-width: min(9.5rem, 28vw); }
+  .results { width: 100%; overflow-wrap: anywhere; }
+}
+
 /* ---------- badges */
 .badge { display: inline-flex; align-items: center; padding: 0.05rem 0.5rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; line-height: 1.6; white-space: nowrap; }
 .badge-warn { background: var(--warn-container); color: var(--on-warn-container); }
@@ -157,7 +167,8 @@ code, kbd, pre, .code-title { font-family: ui-monospace, SFMono-Regular, Menlo, 
 .card-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.9rem; margin-top: auto; padding-top: 0.75rem; font-size: 0.875rem; font-weight: 500; color: var(--text-2); }
 .card-lang { display: inline-flex; align-items: center; gap: 0.4rem; }
 .card-lang::before { content: ""; width: 0.625rem; height: 0.625rem; border-radius: 50%; background: var(--accent); }
-.card-status { padding: 0 0.55rem; border-radius: 9999px; font-size: 0.78rem; font-weight: 600; }
+.card-status { overflow-wrap: anywhere; padding: 0 0.55rem; border-radius: 9999px; font-size: 0.78rem; font-weight: 600; }
+.status-ok { background: var(--ok-container); color: var(--on-ok-container); }
 .status-accent { background: var(--warn-container); color: var(--on-warn-container); }
 .status-muted { background: var(--surface-2); color: var(--text-2); }
 
@@ -270,6 +281,10 @@ code, kbd, pre, .code-title { font-family: ui-monospace, SFMono-Regular, Menlo, 
 .glance { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; max-width: none; }
 .glance > div { padding: 1.25rem; border-radius: 1.25rem; background: var(--surface); }
 .glance h3 { font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-2); margin-bottom: 0.75rem; }
+.examples > div { display: flex; flex-direction: column; }
+.examples h3 { font-size: 1.25rem; text-transform: none; letter-spacing: normal; }
+.examples p { margin: 0 0 0.5rem; color: var(--text-2); overflow-wrap: anywhere; }
+.examples .card-foot a { text-decoration: underline; text-underline-offset: 0.2em; }
 .tally { list-style: none; margin: 0; padding: 0; }
 .tally li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.3rem 0; border-bottom: 1px solid var(--line); font-size: 0.92rem; }
 .tally li:last-child { border-bottom: 0; }

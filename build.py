@@ -635,20 +635,18 @@ def clean_desc(desc: str | None) -> str:
     return re.sub(r"^\[[a-z]+\]\s*", "", (desc or "").strip())
 
 
-def status_of(meta: dict) -> tuple[str, str]:
+def status_of(meta: dict, *, with_tag: bool = False) -> tuple[str, str]:
     if meta.get("archived"):
         return "Archived", "muted"
     if meta.get("fork"):
         return "Fork", "muted"
-    # A Cacti plugin without a release is still being built; saying "Code
-    # available" would suggest something installable.
+    rel = meta.get("release")
+    if rel:
+        label, tone = ("Pre-release", "accent") if rel.get("prerelease") else ("Latest release", "ok")
+        return (f"{label} {rel['tag']}" if with_tag else label), tone
     if meta.get("name", "").startswith("plugin_"):
-        rel = meta.get("release")
-        if not rel:
-            return "In development", "accent"
-        if rel.get("prerelease"):
-            return "Pre-release", "accent"
-    return "Code available", "ok"
+        return "In development", "accent"
+    return "Code available", "muted"
 
 
 # (repository, file name) -> site URL, so project pages link to documents published here.
@@ -841,8 +839,8 @@ def project_card(p: dict, heading: str = "h3") -> str:
     meta = p.get("meta") or {}
     lang = meta.get("language")
     accent = LANG_ACCENT.get(lang or "", DEFAULT_ACCENT)
-    label, tone_ = status_of(meta) if meta else (p["kind"], "muted")
-    note = f'<span class="card-status status-{tone_}">{E(label)}</span>' if label != "Code available" else ""
+    label, tone_ = status_of(meta, with_tag=True) if meta else (p["kind"], "muted")
+    note = f'<span class="card-status status-{tone_}">{E(label)}</span>'
     lang_html = f'<span class="card-lang">{E(lang or "No language")}</span>'
     return (f'<li><div class="card" style="--accent: {accent}">'
             f'<{heading} class="card-name"><a class="card-link" href="{p["url"]}">{E(p["name"])}</a></{heading}>'
@@ -873,6 +871,29 @@ def heatmap() -> str:
     return f'<div class="heatmap" aria-hidden="true"><div class="hm-grid">{"".join(cells)}</div></div>{caption}'
 
 
+def featured_examples(site: dict, cat: dict) -> str:
+    projects = {p["repo"]: p for s in site["sections"] for p in projects_of(s["topics"])}
+    cards = []
+    for item in site.get("featured", []):
+        project = projects[item["repo"]]
+        if project["meta"].get("archived") or project["meta"].get("fork"):
+            continue
+        base = f'https://github.com/{site["owner"]}/{item["repo"]}'
+        revision = item["revision"]
+        guide = f'{base}/blob/{revision}/{item["guide"]}'
+        checks = f"{base}/commit/{revision}/checks"
+        command = f'<p><code dir="ltr">{E(item["command"])}</code></p>' if item.get("command") else ""
+        cards.append(f'<div><h3><a href="{E(project["url"])}">{E(item["name"])}</a></h3>'
+                     f'<p>{E(item["task"])}</p>{command}'
+                     f'<div class="card-foot"><a href="{E(guide)}">{E(item["action"])}</a>'
+                     f'<a href="{E(checks)}">Checks <code>{E(revision[:7])}</code></a></div></div>')
+    if not cards:
+        return ""
+    return (f'<section aria-labelledby="examples"><h2 id="examples" class="group-title" '
+            f'data-i18n="section.at_a_glance">{E(tr(cat, "section.at_a_glance"))}</h2>'
+            f'<div class="glance examples">{"".join(cards)}</div></section>')
+
+
 def render_home(site: dict, counts: dict, built: str, locale: str = "en") -> str:
     cat = load_locale(locale)
     user = json.loads((CACHE / "_user.json").read_text())
@@ -901,10 +922,11 @@ def render_home(site: dict, counts: dict, built: str, locale: str = "en") -> str
   <div class="intro-text">
     <header class="page-header">
       <h1 class="page-title" data-i18n="home.title">{E(tr(cat, "home.title"))}</h1>
-      <p class="page-intro">{E(site["tagline"])} {E(site["intro"])} Most of the work is <a href="#monitoring-cacti-plugins">monitoring for Cacti</a>, from HPC plugins to the RRDtool stack underneath.</p>
+      <p class="page-intro">{E(site["tagline"])} {E(site["intro"])}</p>
     </header>
     <p class="stat-list">{"".join(f'<span>{E(x)}</span>' for x in stats)}</p>
   </div>
+  {featured_examples(site, cat)}
   <div class="profile-block">
     <div class="profile">
       <img src="{E(user["avatar_url"])}&amp;s=128" alt="" width="64" height="64" class="avatar">
@@ -1186,7 +1208,10 @@ def build(site: dict, locale: str = "en") -> None:
         n = out.count('<pre class="mermaid">')
         diagrams, diagram_pages = diagrams + n, diagram_pages + (1 if n else 0)
         trail = " / ".join(n for n, _ in page["crumbs"][1:])
-        index.append({"t": page["name"], "u": page["url"], "d": page.get("summary", ""), "p": trail})
+        description = page.get("summary", "")
+        if meta := page.get("page", {}).get("meta"):
+            description = f"{status_of(meta, with_tag=True)[0]} · {description}"
+        index.append({"t": page["name"], "u": page["url"], "d": description, "p": trail})
 
     (OUT / "search.json").write_text(json.dumps(index, separators=(",", ":")))
     if diagrams:

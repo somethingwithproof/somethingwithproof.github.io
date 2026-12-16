@@ -1,15 +1,34 @@
 {
   "owner": "somethingwithproof",
   "title": "somethingwithproof",
-  "tagline": "Monitoring, infrastructure and editing tools, with the evidence attached.",
-  "intro": "Each project page separates what ships from what is proposed, links the source it depends on, and lists its open questions.",
+  "tagline": "Infrastructure automation, observability and developer tools.",
+  "intro": "Try a project from source and inspect the checks for the same revision.",
   "featured": [
-    "plugin_doctor",
-    "plugin_cloudflare",
-    "plugin_gpu",
-    "foundry",
-    "github-runners-infra",
-    "stonktop"
+    {
+      "repo": "foundry",
+      "name": "Foundry",
+      "task": "Run a two-step CI pipeline locally and inspect the logs in dependency order.",
+      "action": "Run the example",
+      "guide": "README.md#quick-start",
+      "revision": "4fb58c98ab6317095e4a16e793bc86a04630c7eb"
+    },
+    {
+      "repo": "plugin_doctor",
+      "name": "Cacti Doctor",
+      "task": "Run Doctor in staging and inspect poller.freshness in the JSON report.",
+      "action": "Run a diagnosis",
+      "guide": "docs/releasing.md#first-diagnosis-in-staging",
+      "revision": "eeb224081395a97f4f4d22b24efaeaa7675831f4"
+    },
+    {
+      "repo": "MacGTD",
+      "name": "MacGTD",
+      "task": "On macOS, skip Automator and test the parser without creating a reminder.",
+      "command": "bash tests/test_natural_language_parser.sh",
+      "action": "See parser check",
+      "guide": "README.md#quick-start-apple-reminders",
+      "revision": "f55c68a45ef66d7add57d23cf7397eec8ab62c67"
+    }
   ],
   "sections": [
     {
@@ -309,7 +328,8 @@
           "blurb": "CI/CD engines, shared libraries and runner infrastructure.",
           "pages": [
             {
-              "repo": "foundry"
+              "repo": "foundry",
+              "summary": "Use the anvil CLI to plan and run CI steps from a local configuration. Check .foundry/out/ for per-step logs."
             },
             {
               "repo": "jenkins-script-library"

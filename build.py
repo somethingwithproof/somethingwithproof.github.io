@@ -1170,6 +1170,14 @@ def render_leaf(site: dict, page: dict, built: str, locale: str = "en") -> str:
 
 # ---------------------------------------------------------------- build
 
+def search_entry(page: dict) -> dict:
+    trail = " / ".join(n for n, _ in page["crumbs"][1:])
+    description = page.get("summary", "")
+    if meta := page.get("page", {}).get("meta"):
+        description = f"{status_of(meta, with_tag=True)[0]} · {description}"
+    return {"t": page["name"], "u": page["url"], "d": description, "p": trail}
+
+
 def build(site: dict, locale: str = "en") -> None:
     resolved_locale = resolve_locale(locale)
     validate_locales()
@@ -1207,11 +1215,7 @@ def build(site: dict, locale: str = "en") -> None:
         dest.write_text(out)
         n = out.count('<pre class="mermaid">')
         diagrams, diagram_pages = diagrams + n, diagram_pages + (1 if n else 0)
-        trail = " / ".join(n for n, _ in page["crumbs"][1:])
-        description = page.get("summary", "")
-        if meta := page.get("page", {}).get("meta"):
-            description = f"{status_of(meta, with_tag=True)[0]} · {description}"
-        index.append({"t": page["name"], "u": page["url"], "d": description, "p": trail})
+        index.append(search_entry(page))
 
     (OUT / "search.json").write_text(json.dumps(index, separators=(",", ":")))
     if diagrams:
